@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Révision — Système de production (TP Synthèse)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121b2e;
+      --muted:#9fb0d0;
+      --text:#e9f0ff;
+      --accent:#4f8cff;
+      --ok:#39d98a;
+      --warn:#ffcc66;
+      --bad:#ff5c7a;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+    }
+    body{
+      margin:0; background: radial-gradient(1200px 700px at 20% 10%, rgba(79,140,255,.25), transparent 60%),
+                     radial-gradient(900px 600px at 90% 30%, rgba(57,217,138,.18), transparent 60%),
+                     var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    h1{ font-size: 22px; margin:0; letter-spacing:.2px; }
+    .subtitle{ color:var(--muted); font-size: 14px; line-height:1.35; }
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      padding:10px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    button, select, input[type="checkbox"]{
+      accent-color: var(--accent);
+    }
+    button{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      font-weight:600;
+      transition: transform .05s ease, background .2s ease;
+    }
+    button:hover{ background: rgba(255,255,255,.10); }
+    button:active{ transform: translateY(1px); }
+    .primary{ background: rgba(79,140,255,.22); border-color: rgba(79,140,255,.35); }
+    .primary:hover{ background: rgba(79,140,255,.30); }
+
+    .pill{
+      font-size: 12px; color: var(--muted);
+      border:1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .qhead{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin-bottom: 8px;
+    }
+    .qnum{ color: var(--muted); font-weight:700; font-size: 13px; }
+    .qtitle{ margin:0; font-size: 18px; line-height:1.35; }
+    .tags{ display:flex; gap:8px; flex-wrap:wrap; }
+    textarea{
+      width:100%;
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      padding: 12px;
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      font-size: 14px;
+      line-height:1.45;
+      outline:none;
+    }
+    textarea:focus{ border-color: rgba(79,140,255,.55); box-shadow: 0 0 0 4px rgba(79,140,255,.10); }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; align-items:center; }
+    .row .spacer{ flex:1; }
+    .answer{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      display:none;
+    }
+    .answer h3{ margin:0 0 8px; font-size: 14px; color: var(--muted); letter-spacing:.2px; }
+    .answer ul{ margin: 0; padding-left: 18px; }
+    .answer li{ margin: 6px 0; }
+    .status{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; align-items:center;
+      color: var(--muted); font-size: 13px;
+    }
+    .mark{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      user-select:none;
+    }
+    .mark input{ transform: translateY(1px); }
+    footer{
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.45;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 860px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+    .listCard .mini{
+      display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap;
+      border-top:1px dashed var(--border);
+      padding-top: 10px; margin-top: 10px;
+    }
+    .mini .left{ max-width: 760px; }
+    .mini .left b{ color: var(--text); }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Quiz de révision — Système de production (TP Synthèse)</h1>
+        <div class="subtitle">
+          Réponds dans la zone de texte, puis clique <b>Afficher le corrigé</b>. Tu peux marquer “Je maîtrise” ou “À revoir”.
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="prevBtn">← Précédent</button>
+        <button class="primary" id="nextBtn">Suivant →</button>
+        <button id="randomBtn">🎲 Aléatoire</button>
+        <button id="toggleModeBtn">📋 Mode liste</button>
+        <span class="pill" id="progressPill">0 / 0</span>
+        <label class="mark" title="Afficher uniquement les questions à revoir">
+          <input type="checkbox" id="onlyReview" />
+          À revoir seulement
+        </label>
+      </div>
+    </header>
+
+    <div id="app"></div>
+
+    <footer>
+      Astuce : pour réviser vite, fais 2 passes : 1) tu réponds sans corrigé, 2) tu compares au corrigé et tu coches “À revoir”.
+    </footer>
+  </div>
+
+<script>
+/**
+ * Questions basées sur le TP de synthèse (flux, méthodes, SMED, QCD, goulot, TRS/TRG, poka-yoke, stock, TPM…).
+ * Tu peux en ajouter facilement : ajoute un objet {id, theme, question, expected:[...]} dans le tableau.
+ */
+const QUESTIONS = [
+  {
+    id: 1,
+    theme: "Flux",
+    question: "Quels sont les différents types de flux de production ? Donne une définition simple.",
+    expected: [
+      "Flux poussé : production avant la demande (sur stock).",
+      "Flux tiré : production déclenchée par la commande client (besoin réel).",
+      "Idée clé : le tiré limite les stocks et le gaspillage."
+    ]
+  },
+  {
+    id: 2,
+    theme: "Lean",
+    question: "Quel type de flux est privilégié par les méthodes lean ? Justifie.",
+    expected: [
+      "Le Lean privilégie le flux tiré.",
+      "Car les stocks sont des MUDA : surproduction, encours, immobilisation d’argent, masquage des problèmes.",
+      "Meilleure réactivité et qualité (problèmes détectés plus tôt)."
+    ]
+  },
+  {
+    id: 3,
+    theme: "Méthodes",
+    question: "Quels sont les points communs entre 5S, SMED, PDCA, DMAIC… ? Pourquoi ?",
+    expected: [
+      "Démarche structurée : définir le périmètre, mesurer l’existant, analyser, proposer, vérifier/standardiser.",
+      "Basée sur des faits (données), pour l’amélioration continue (Kaizen).",
+      "Objectif : pérenniser les gains (standard)."
+    ]
+  },
+  {
+    id: 4,
+    theme: "SMED",
+    question: "Explique SMED : objectif + étapes (et idée coût/durée).",
+    expected: [
+      "Objectif : réduire le temps de changement de série.",
+      "Étape 1 : état des lieux (chronogramme, vidéo) → coût faible/nul.",
+      "Étape 2 : extraire (opérations externes) → bon sens, coût faible/rapide.",
+      "Étape 3 : convertir (interne → externe) → plus complexe, parfois investissement, plus long.",
+      "Étape 4 : rationaliser (standardiser, travail en parallèle, kits) → coût variable."
+    ]
+  },
+  {
+    id: 5,
+    theme: "Taylor vs Lean",
+    question: "Taylor parlait de “flânerie systématique”. Comment répondre avec Lean/Kaizen ?",
+    expected: [
+      "Taylor : méthode imposée, management descendant.",
+      "Lean : opérateurs impliqués (ils deviennent acteurs), amélioration continue.",
+      "On standardise mais on améliore avec le terrain (management plus “up”)."
+    ]
+  },
+  {
+    id: 6,
+    theme: "SPC",
+    question: "Sur une cote 25.4H5, quelle méthode de suivi envisager et pourquoi ?",
+    expected: [
+      "SPC : cartes de contrôle + capabilité (Cp/Cpk).",
+      "Pour suivre la stabilité du process et détecter dérives/causes spéciales.",
+      "La carte nécessite du recul, mais Cp/Cpk utile dès les premiers lots."
+    ]
+  },
+  {
+    id: 7,
+    theme: "Indicateurs",
+    question: "Indicateurs financiers mauvais : quels outils appliquer en premier et pourquoi ?",
+    expected: [
+      "Récupérer les données/indicateurs fiables.",
+      "Classer/prioriser avec Pareto (identifier les 20% causes qui font 80% des pertes).",
+      "Compléter par TRS/TRG si besoin pour objectiver pertes."
+    ]
+  },
+  {
+    id: 8,
+    theme: "QCD",
+    question: "Que signifie QCD et pourquoi la sécurité doit être au cœur ?",
+    expected: [
+      "Q = Qualité, C = Coût, D = Délai.",
+      "Sécurité prioritaire : accident = pertes de temps, coûts, retards, voire arrêt (scellé…), démotivation/turnover.",
+      "Impact direct sur Q, C et D."
+    ]
+  },
+  {
+    id: 9,
+    theme: "Goulot",
+    question: "Machine TU256 avec accumulation amont : comment la caractériser ? Quelles actions ?",
+    expected: [
+      "Machine goulot (incapable d’absorber le flux entrant).",
+      "Actions : maintenance maîtrisée, qualité zéro NC, limiter changements de série, lisser/ordonner le flux, éventuellement alternative de passage.",
+      "Impact : files d’attente, manquants aval, attente autres machines, baisse performance globale."
+    ]
+  },
+  {
+    id: 10,
+    theme: "Résolution de problèmes",
+    question: "Méthodes pour déterminer la cause de troubles ? Y a-t-il une “meilleure” ? Et si plusieurs problèmes ?",
+    expected: [
+      "Outils : Ishikawa/5M, 5 Pourquoi, QQOQCCP/7W.",
+      "Pas de meilleure universelle : dépend du contexte et du type de problème.",
+      "Si plusieurs problèmes : Pareto pour prioriser."
+    ]
+  },
+  {
+    id: 11,
+    theme: "TRS/TRG",
+    question: "Avec les données des 3 jours, peut-on calculer TRS/TRG ? Quelles données manquent si non ?",
+    expected: [
+      "Oui on peut approcher si on a TU, TR (temps requis) et TO (temps d’ouverture).",
+      "Exemple : TU = quantité / cadence théorique.",
+      "TR = TO - arrêts planifiés (pauses, réunions, nettoyage…).",
+      "TRS ≈ TU/TR ; TRG ≈ TU/TO."
+    ]
+  },
+  {
+    id: 12,
+    theme: "Poka-Yoke",
+    question: "Poste de montage : vis/clefs confondues, couples non respectés. Quelles méthodes/solutions ?",
+    expected: [
+      "Mettre un poka-yoke : détrompage des vis/clefs, vis différentes (ex CHC vs H), rangement 5S, bacs séparés.",
+      "Outils : visseuse/clé contrôlée avec validation du couple, andon si erreur, distribution automatique de vis.",
+      "Objectif : empêcher l’erreur ou la détecter immédiatement."
+    ]
+  },
+  {
+    id: 13,
+    theme: "Changement de série",
+    question: "Chronogramme ligne 6 postes : quels commentaires et améliorations (SMED) ?",
+    expected: [
+      "Beaucoup de pertes : recherche d’outils, aller-retours, outils impériaux, escalier contraignant, caméra démontée, maillet…",
+      "Améliorations : kit d’outillage dédié sur machine, outils à demeure, standardisation (métrique), supports articulés caméra/écran, fixation escalier simplifiée, préparation externe (convertir interne→externe)."
+    ]
+  },
+  {
+    id: 14,
+    theme: "Stock",
+    question: "Gestion stock MFX125 : quelle logique de calcul et pourquoi un stock de sécurité ?",
+    expected: [
+      "Utiliser Wilson (quantité économique) pour le lancement/commande.",
+      "Mais aléas de conso et délai → besoin stock de sécurité.",
+      "Stock sécurité basé sur écarts-types + niveau de service (ex coefficient 2.05 pour 98%)."
+    ]
+  },
+  {
+    id: 15,
+    theme: "TPM",
+    question: "Présente le TPM et son apport principal.",
+    expected: [
+      "TPM = maintenance productive totale : éviter pannes, stabiliser machines, améliorer TRS/TRG.",
+      "Maintenance planifiée + autonome (opérateurs : nettoyer, graisser, surveiller dérives).",
+      "Apport clé : fiabilité + standard + sécurité/qualité améliorées."
+    ]
+  }
+];
+
+// -------- App state ----------
+const state = {
+  index: 0,
+  mode: "single", // "single" or "list"
+  onlyReview: false,
+  notes: loadNotes(), // { [id]: { text, mastery:"mastered"|"review"|null, revealed:boolean } }
+};
+
+// -------- Persistence ----------
+function loadNotes(){
+  try{
+    return JSON.parse(localStorage.getItem("tp_synthese_notes") || "{}");
+  }catch(e){
+    return {};
+  }
+}
+function saveNotes(){
+  localStorage.setItem("tp_synthese_notes", JSON.stringify(state.notes));
+}
+
+// -------- Helpers ----------
+function filteredQuestions(){
+  if(!state.onlyReview) return QUESTIONS;
+  return QUESTIONS.filter(q => (state.notes[q.id]?.mastery || "review") === "review");
+}
+function currentList(){
+  const list = filteredQuestions();
+  if(state.index >= list.length) state.index = Math.max(0, list.length - 1);
+  return list;
+}
+function masteryLabel(m){
+  if(m === "mastered") return "Je maîtrise";
+  if(m === "review") return "À revoir";
+  return "Non noté";
+}
+
+// -------- Render ----------
+const app = document.getElementById("app");
+const progressPill = document.getElementById("progressPill");
+
+function render(){
+  const list = currentList();
+  progressPill.textContent = `${list.length ? (state.index+1) : 0} / ${list.length}`;
+
+  app.innerHTML = "";
+  if(list.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "card";
+    empty.innerHTML = `<h2 style="margin:0 0 6px;">Aucune question à afficher</h2>
+      <div style="color:var(--muted)">Décoche “À revoir seulement” pour revoir toutes les questions.</div>`;
+    app.appendChild(empty);
+    return;
+  }
+
+  if(state.mode === "single"){
+    app.appendChild(renderSingle(list[state.index], state.index, list.length));
+  } else {
+    app.appendChild(renderList(list));
+  }
+}
+
+function renderSingle(q, idx, total){
+  const note = state.notes[q.id] || { text:"", mastery:null, revealed:false };
+  const card = document.createElement("div");
+  card.className = "card";
+
+  card.innerHTML = `
+    <div class="qhead">
+      <div>
+        <div class="qnum">Question ${idx+1} / ${total} • Thème : ${q.theme}</div>
+        <h2 class="qtitle">${escapeHtml(q.question)}</h2>
+      </div>
+      <div class="tags">
+        <span class="pill">Statut : ${masteryLabel(note.mastery)}</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <div class="pill" style="display:inline-block;margin-bottom:8px;">Ta réponse</div>
+        <textarea id="answerBox" placeholder="Écris ta réponse ici...">${escapeHtml(note.text || "")}</textarea>
+
+        <div class="row">
+          <button id="revealBtn">${note.revealed ? "Masquer le corrigé" : "Afficher le corrigé"}</button>
+          <button id="markMasteredBtn" class="primary">✅ Je maîtrise</button>
+          <button id="markReviewBtn">⚠️ À revoir</button>
+          <div class="spacer"></div>
+          <button id="clearBtn">🧹 Effacer</button>
+        </div>
+
+        <div class="status">
+          <span class="pill">Conseil : compare ta réponse au corrigé puis marque “Je maîtrise” ou “À revoir”.</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="pill" style="display:inline-block;margin-bottom:8px;">Corrigé attendu (idées clés)</div>
+        <div class="answer" id="expectedBox" style="${note.revealed ? "display:block;" : ""}">
+          <h3>À citer / expliquer :</h3>
+          <ul>
+            ${q.expected.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="pill" style="margin-top:10px;">Astuce : vise des réponses courtes, structurées, avec vocabulaire Lean (MUDA, Pareto, SPC…).</div>
+      </div>
+    </div>
+  `;
+
+  // events
+  const answerBox = card.querySelector("#answerBox");
+  answerBox.addEventListener("input", () => {
+    state.notes[q.id] = state.notes[q.id] || {};
+    state.notes[q.id].text = answerBox.value;
+    saveNotes();
+  });
+
+  card.querySelector("#revealBtn").addEventListener("click", () => {
+    const box = card.querySelector("#expectedBox");
+    const revealed = box.style.display !== "none";
+    box.style.display = revealed ? "none" : "block";
+
+    state.notes[q.id] = state.notes[q.id] || {};
+    state.notes[q.id].revealed = !revealed;
+    saveNotes();
+
+    card.querySelector("#revealBtn").textContent = revealed ? "Afficher le corrigé" : "Masquer le corrigé";
+  });
+
+  card.querySelector("#markMasteredBtn").addEventListener("click", () => {
+    setMastery(q.id, "mastered");
+    render();
+  });
+
+  card.querySelector("#markReviewBtn").addEventListener("click", () => {
+    setMastery(q.id, "review");
+    render();
+  });
+
+  card.querySelector("#clearBtn").addEventListener("click", () => {
+    state.notes[q.id] = state.notes[q.id] || {};
+    state.notes[q.id].text = "";
+    saveNotes();
+    render();
+  });
+
+  return card;
+}
+
+function renderList(list){
+  const card = document.createElement("div");
+  card.className = "card listCard";
+  card.innerHTML = `
+    <div class="qhead">
+      <div>
+        <div class="qnum">Mode liste • ${list.length} question(s)</div>
+        <h2 class="qtitle">Clique sur “Ouvrir” pour répondre</h2>
+      </div>
+      <div class="tags">
+        <span class="pill">Filtre : ${state.onlyReview ? "À revoir seulement" : "Toutes"}</span>
+      </div>
+    </div>
+    <div id="listItems"></div>
+  `;
+
+  const listItems = card.querySelector("#listItems");
+  list.forEach((q, i) => {
+    const note = state.notes[q.id] || { mastery:null };
+    const item = document.createElement("div");
+    item.className = "mini";
+    item.innerHTML = `
+      <div class="left">
+        <div class="qnum">#${i+1} • ${q.theme} • <span class="pill">Statut : ${masteryLabel(note.mastery)}</span></div>
+        <div style="margin-top:4px;"><b>${escapeHtml(q.question)}</b></div>
+      </div>
+      <div class="right">
+        <button class="primary">Ouvrir</button>
+      </div>
+    `;
+    item.querySelector("button").addEventListener("click", () => {
+      state.mode = "single";
+      state.index = i;
+      render();
+    });
+    listItems.appendChild(item);
+  });
+
+  return card;
+}
+
+function setMastery(id, mastery){
+  state.notes[id] = state.notes[id] || {};
+  state.notes[id].mastery = mastery;
+  saveNotes();
+}
+
+// -------- Nav ----------
+document.getElementById("prevBtn").addEventListener("click", () => {
+  const list = currentList();
+  if(!list.length) return;
+  state.index = (state.index - 1 + list.length) % list.length;
+  render();
+});
+document.getElementById("nextBtn").addEventListener("click", () => {
+  const list = currentList();
+  if(!list.length) return;
+  state.index = (state.index + 1) % list.length;
+  render();
+});
+document.getElementById("randomBtn").addEventListener("click", () => {
+  const list = currentList();
+  if(!list.length) return;
+  state.index = Math.floor(Math.random() * list.length);
+  render();
+});
+document.getElementById("toggleModeBtn").addEventListener("click", () => {
+  state.mode = (state.mode === "single") ? "list" : "single";
+  document.getElementById("toggleModeBtn").textContent = state.mode === "single" ? "📋 Mode liste" : "🧠 Mode quiz";
+  render();
+});
+document.getElementById("onlyReview").addEventListener("change", (e) => {
+  state.onlyReview = e.target.checked;
+  state.index = 0;
+  render();
+});
+
+// -------- Utils ----------
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+// init
+render();
+</script>
+</body>
+</html>
